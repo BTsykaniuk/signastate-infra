@@ -99,7 +99,8 @@ services:
   # self-contained demo mode (ADR 0018 there). It answers everything the app
   # calls: /api/v1 (demo accounts, listings, favorites, notaries, purchases)
   # and /api (uploads, mortgage applications, the other mock resources).
-  # Nothing reaches the backend below. Demo logins: README in the signestate repo.
+  # Only partners, complexes and complex documents go to the backend below
+  # (its backend-catalog router). Demo logins: README in the signestate repo.
   api:
     build:
       context: .
@@ -184,6 +185,16 @@ services:
       - traefik.http.routers.backend.rule=Host(`${API_DOMAIN:-api-qa.elitekosova.com}`)
       - traefik.http.routers.backend.entrypoints=websecure
       - traefik.http.routers.backend.tls.certresolver=le
+      - traefik.http.routers.backend.service=backend
+      # Partners (clients), complexes and complex documents on the app's own
+      # domain. The demo API doesn't serve them (it answers 404 "Demo endpoint
+      # not found"); in dev the Vite proxy sends these three to the backend, and
+      # this router does the same here. Its rule is longer than api-v1's, so
+      # Traefik tries it first. Writes need a backend session, not a demo one.
+      - traefik.http.routers.backend-catalog.rule=Host(`${APP_DOMAIN:-localhost}`) && (PathPrefix(`/api/v1/clients`) || PathPrefix(`/api/v1/complexes`) || PathPrefix(`/api/v1/complexDocuments`))
+      - traefik.http.routers.backend-catalog.entrypoints=websecure
+      - traefik.http.routers.backend-catalog.tls.certresolver=le
+      - traefik.http.routers.backend-catalog.service=backend
       - traefik.http.services.backend.loadbalancer.server.port=8080
     restart: unless-stopped
 
