@@ -25,6 +25,10 @@ x-backend: &backend
     CORS_ORIGINS: '${CORS_ORIGINS:-["https://${APP_DOMAIN:-localhost}"]}'
     DOCS_USERNAME: ${DOCS_USERNAME:-signestate}
     DOCS_PASSWORD: ${DOCS_PASSWORD:?Set DOCS_PASSWORD in .env}
+    # Login for the admin panel, and the key that signs its session cookie.
+    ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+    ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
+    ADMIN_SECRET_KEY: ${ADMIN_SECRET_KEY:?Set ADMIN_SECRET_KEY in .env}
     # Links in emails (password reset) open the frontend. Defaults to its own domain.
     FRONTEND_URL: ${FRONTEND_URL:-https://${APP_DOMAIN:-localhost}}
     SESSION_TTL_DAYS: ${SESSION_TTL_DAYS:-30}
