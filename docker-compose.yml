@@ -25,18 +25,28 @@ x-backend: &backend
     CORS_ORIGINS: '${CORS_ORIGINS:-["https://${APP_DOMAIN:-localhost}"]}'
     DOCS_USERNAME: ${DOCS_USERNAME:-signestate}
     DOCS_PASSWORD: ${DOCS_PASSWORD:?Set DOCS_PASSWORD in .env}
+    # Login for the admin panel, and the key that signs its session cookie.
+    ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+    ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
+    ADMIN_SECRET_KEY: ${ADMIN_SECRET_KEY:?Set ADMIN_SECRET_KEY in .env}
     # Links in emails (password reset) open the frontend. Defaults to its own domain.
     FRONTEND_URL: ${FRONTEND_URL:-https://${APP_DOMAIN:-localhost}}
     SESSION_TTL_DAYS: ${SESSION_TTL_DAYS:-30}
     PASSWORD_RESET_TTL_MINUTES: ${PASSWORD_RESET_TTL_MINUTES:-30}
-    # Outgoing email (password reset, booking confirmations). Without SMTP_HOST the
-    # backend sends none and answers a password reset request with a 503.
-    SMTP_HOST: ${SMTP_HOST:-}
-    SMTP_PORT: ${SMTP_PORT:-587}
-    SMTP_USERNAME: ${SMTP_USERNAME:-}
-    SMTP_PASSWORD: ${SMTP_PASSWORD:-}
-    SMTP_SECURITY: ${SMTP_SECURITY:-starttls}
+    # Outgoing email through Mailgun (password reset, booking confirmations). Without
+    # MAILGUN_API_KEY the backend sends none and answers a password reset request with
+    # a 503. With a key but no MAILGUN_DOMAIN it refuses to start.
+    MAILGUN_API_KEY: ${MAILGUN_API_KEY:-}
+    MAILGUN_DOMAIN: ${MAILGUN_DOMAIN:-}
+    MAILGUN_REGION: ${MAILGUN_REGION:-us}
     EMAIL_FROM: "${EMAIL_FROM:-Signestate <no-reply@elitekosova.com>}"
+    # Uploaded images and documents, on DigitalOcean Spaces. Without both keys storage
+    # is off and uploads answer 503; with BE_ENV=prod the backend refuses to start.
+    SPACES_REGION: ${SPACES_REGION:-fra1}
+    SPACES_BUCKET: ${SPACES_BUCKET:-signastate-develop}
+    SPACES_ACCESS_KEY_ID: ${SPACES_ACCESS_KEY_ID:-}
+    SPACES_SECRET_ACCESS_KEY: ${SPACES_SECRET_ACCESS_KEY:-}
+    SPACES_PUBLIC_URL: ${SPACES_PUBLIC_URL:-}
     # Trust Traefik's X-Forwarded-* headers (the container is only reachable
     # through it), so uvicorn sees https and builds redirects with it.
     FORWARDED_ALLOW_IPS: "*"
